@@ -1,3 +1,53 @@
 <resources>
     <string name="app_name">BugTracker</string>
+
+    <!-- List screen -->
+    <string name="action_new_issue">New issue</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="action_retry">Retry</string>
+    <string name="empty_issues">No issues yet.\nTap “New issue” to report a bug — it works offline too.</string>
+    <string name="issue_deleted">Issue deleted</string>
+    <string name="undo">Undo</string>
+    <string name="sync_running">Syncing with server…</string>
+    <string name="sync_waiting_retry">Sync failed, retrying automatically (%1$d change(s) waiting)</string>
+    <plurals name="sync_pending">
+        <item quantity="one">%d change waiting for network</item>
+        <item quantity="other">%d changes waiting for network</item>
+    </plurals>
+    <plurals name="sync_failed">
+        <item quantity="one">%d issue could not be synced</item>
+        <item quantity="other">%d issues could not be synced</item>
+    </plurals>
+    <string name="created_on">Created %1$s</string>
+    <string name="badge_pending">⟳ Not synced</string>
+    <string name="badge_failed">⚠ Sync failed</string>
+
+    <!-- Edit screen -->
+    <string name="title_new_issue">New issue</string>
+    <string name="title_edit_issue">Edit issue</string>
+    <string name="hint_title">Title</string>
+    <string name="hint_description">Description</string>
+    <string name="label_priority">Priority</string>
+    <string name="label_status">Status</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_discard_draft">Discard changes</string>
+    <string name="error_title_required">Title is required</string>
+    <string name="draft_restored">Unsaved draft restored</string>
+    <string name="discard">Discard</string>
+    <string name="delete_issue_title">Delete this issue?</string>
+    <string name="delete_issue_message">It will be removed from the server the next time the app syncs.</string>
+    <string name="cancel">Cancel</string>
+    <string name="sync_info_pending">Waiting to sync with server</string>
+    <string name="sync_info_error">Last sync error: %1$s</string>
+
+    <!-- Enum labels -->
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="priority_critical">Critical</string>
+    <string name="status_open">Open</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_resolved">Resolved</string>
+    <string name="status_closed">Closed</string>
 </resources>
