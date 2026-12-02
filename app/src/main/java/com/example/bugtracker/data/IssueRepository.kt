@@ -1,6 +1,9 @@
 package com.example.bugtracker.data
 
 import com.example.bugtracker.data.local.IssueDao
+import com.example.bugtracker.data.local.IssueDraftDao
+import com.example.bugtracker.data.local.IssueDraftEntity
+import com.example.bugtracker.data.local.IssueDraftEntity.Companion.NEW_ISSUE_DRAFT_KEY
 import com.example.bugtracker.data.local.IssueEntity
 import com.example.bugtracker.data.local.IssueStatus
 import com.example.bugtracker.data.local.Priority
@@ -34,6 +37,7 @@ sealed interface SyncOutcome {
  */
 class IssueRepository(
     private val dao: IssueDao,
+    private val draftDao: IssueDraftDao,
     private val api: IssueApi,
     private val syncRequester: SyncRequester,
     private val externalScope: CoroutineScope,
@@ -74,6 +78,7 @@ class IssueRepository(
                 syncState = SyncState.PENDING,
             )
         )
+        draftDao.delete(NEW_ISSUE_DRAFT_KEY)
         syncRequester.requestSync()
         id
     }
@@ -98,12 +103,14 @@ class IssueRepository(
                 lastSyncError = null,
             )
         )
+        draftDao.delete(localId)
         syncRequester.requestSync()
     }
 
     /** Deletes locally; never-uploaded rows vanish, others become tombstones until synced. */
     suspend fun deleteIssue(localId: Long): Unit = runDetached {
         val existing = dao.getIssue(localId) ?: return@runDetached
+        draftDao.delete(localId)
         if (existing.remoteId == null) {
             dao.deleteById(localId)
         } else {
@@ -130,6 +137,17 @@ class IssueRepository(
         dao.resetSyncAttempts()
         syncRequester.syncNow()
     }
+
+    // ---- Drafts (in-progress submissions) --------------------------------------------------
+
+    suspend fun getDraft(draftKey: Long): IssueDraftEntity? = draftDao.get(draftKey)
+
+    /** Detached so a draft flushed from onStop() is written even as the screen goes away. */
+    suspend fun saveDraft(draft: IssueDraftEntity): Unit = runDetached {
+        draftDao.upsert(draft.copy(savedAt = clock()))
+    }
+
+    suspend fun discardDraft(draftKey: Long): Unit = runDetached { draftDao.delete(draftKey) }
 
     // ---- Sync ------------------------------------------------------------------------------
 

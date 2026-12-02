@@ -22,6 +22,7 @@ class AppContainer(context: Context) {
 
     val issueRepository = IssueRepository(
         dao = database.issueDao(),
+        draftDao = database.draftDao(),
         api = NetworkModule.createIssueApi(),
         syncRequester = syncScheduler,
         externalScope = applicationScope,
