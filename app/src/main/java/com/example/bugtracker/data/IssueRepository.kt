@@ -11,6 +11,7 @@ import com.example.bugtracker.data.local.SyncState
 import com.example.bugtracker.data.remote.IssueApi
 import com.example.bugtracker.data.remote.toDto
 import com.example.bugtracker.data.remote.toSyncedEntity
+import com.example.bugtracker.sync.SyncErrorClassifier
 import com.example.bugtracker.sync.SyncRequester
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -182,8 +183,14 @@ class IssueRepository(
                 // Connectivity dropped: stop now and don't burn the item's retry budget.
                 return SyncOutcome.Retry("Network unavailable: ${e.message}")
             } catch (e: Exception) {
-                dao.recordSyncFailure(issue.localId, e.describe())
-                retryReason = "Upload failed for '${issue.title}': ${e.describe()}"
+                if (SyncErrorClassifier.isRetryable(e)) {
+                    dao.recordSyncFailure(issue.localId, e.describe())
+                    retryReason = "Upload failed for '${issue.title}': ${e.describe()}"
+                } else {
+                    // Rejected by the server (e.g. 400/422): retrying the same payload can't
+                    // succeed, so park the item now instead of backing off the whole queue.
+                    dao.markSyncRejected(issue.localId, e.describe(), MAX_ITEM_ATTEMPTS)
+                }
             }
         }
         return retryReason?.let { SyncOutcome.Retry(it) } ?: SyncOutcome.Success
