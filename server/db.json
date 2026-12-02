@@ -1,0 +1,24 @@
+{
+  "issues": [
+    {
+      "id": "1",
+      "clientId": "seed-0001",
+      "title": "App crashes when rotating the login screen",
+      "description": "IllegalStateException thrown from LoginFragment after configuration change.",
+      "priority": "CRITICAL",
+      "status": "OPEN",
+      "createdAt": 1764633600000,
+      "updatedAt": 1764633600000
+    },
+    {
+      "id": "2",
+      "clientId": "seed-0002",
+      "title": "Dark mode: unreadable text on settings page",
+      "description": "Secondary text uses a hardcoded dark grey colour.",
+      "priority": "LOW",
+      "status": "IN_PROGRESS",
+      "createdAt": 1764720000000,
+      "updatedAt": 1764720000000
+    }
+  ]
+}
