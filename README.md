@@ -87,6 +87,8 @@ edited issue's `local_id` (or `-1` for a new issue).
    exponential backoff starting at 30 s, run only when the network is connected,
    capped at 6 runs per request.
 2. **Network errors** (`IOException`) stop the pass immediately without consuming item retries.
+   `SyncErrorClassifier` treats 5xx / 408 / 429 as transient; any other 4xx (validation, auth,
+   conflict) parks that item immediately instead of backing off the whole queue (fixed in v1.1).
 3. **Per-item budget**: each failed upload increments `sync_attempts`; after 5 the item is parked so
    one bad ticket can't block or drain the battery. The list shows a "Sync failed" badge and a
    banner with **Retry**, which resets the budget and runs `syncNow()` (`ExistingWorkPolicy.REPLACE`).

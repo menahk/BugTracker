@@ -92,6 +92,13 @@ abstract class IssueDao {
     )
     abstract suspend fun recordSyncFailure(localId: Long, error: String)
 
+    /** Non-retryable server rejection: exhaust the retry budget so the item is parked at once. */
+    @Query(
+        """UPDATE issues SET sync_attempts = :maxAttempts, last_sync_error = :error
+           WHERE local_id = :localId"""
+    )
+    abstract suspend fun markSyncRejected(localId: Long, error: String, maxAttempts: Int)
+
     /** "Retry" action: give parked items a fresh retry budget. */
     @Query("UPDATE issues SET sync_attempts = 0 WHERE sync_state != 'SYNCED'")
     abstract suspend fun resetSyncAttempts(): Int
